@@ -1,8 +1,32 @@
 import { glob } from "astro/loaders";
 import { defineCollection, z } from "astro:content";
+import { slug as githubSlug } from "github-slugger";
+
+/**
+ * blog collection の対象ファイル
+ *
+ * - docs/blog/<slug>/index.md: 公開記事
+ * - docs/blog-draft/<slug>/index.md: 下書き記事。dev server (`astro dev`) でのみ描画し、build 対象には含めない
+ */
+const blogPatterns = import.meta.env.DEV
+  ? ["blog/*/index.md", "blog-draft/*/index.md"]
+  : ["blog/*/index.md"];
 
 const blog = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./docs/blog" }),
+  loader: glob({
+    pattern: blogPatterns,
+    base: "./docs",
+    // `blog/` or `blog-draft/` の prefix を除いた directory 名を id にする
+    // (glob loader の default と同様に frontmatter の slug を優先し、github-slugger で slug 化する)
+    generateId: ({ entry, data }) => {
+      if (typeof data.slug === "string") {
+        return data.slug;
+      }
+      // entry: "blog/<dirName>/index.md" or "blog-draft/<dirName>/index.md"
+      const dirName = entry.split("/")[1] ?? entry;
+      return githubSlug(dirName);
+    },
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),

@@ -51,6 +51,7 @@
     "@types/react": "17.0.80",
     "@types/three": "0.161.2",
     "@vercel/og": "0.6.2",
+    "github-slugger": "2.0.0",
     "husky": "9.1.5",
     "isomorphic-dompurify": "3.0.0",
     "lint-staged": "15.2.9",
