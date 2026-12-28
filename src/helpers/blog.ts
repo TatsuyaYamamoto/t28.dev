@@ -12,5 +12,13 @@ export const getBlogPosts = async (): Promise<BlogEntry[]> => {
     getCollection("blog"),
     getCollection("blog-draft"),
   ]);
+
+  const postIds = new Set(posts.map((post) => post.id));
+  const duplicated = drafts.filter((draft) => postIds.has(draft.id));
+  if (duplicated.length > 0) {
+    const ids = duplicated.map((draft) => draft.id).join(", ");
+    throw new Error(`Draft id(s) already exist in docs/blog: ${ids}`);
+  }
+
   return [...posts, ...drafts];
 };
