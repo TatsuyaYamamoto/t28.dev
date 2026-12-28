@@ -1,15 +1,35 @@
 import { glob } from "astro/loaders";
 import { defineCollection, z } from "astro:content";
 
+const blogSchema = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  date: z.date(),
+  modified: z.date().optional(),
+  category: z.string().default("Tech"),
+});
+
+/**
+ * 公開記事: docs/blog/<slug>/index.md
+ */
 const blog = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./docs/blog" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    date: z.date(),
-    modified: z.date().optional(),
-    category: z.string().default("Tech"),
-  }),
+  loader: glob({ pattern: "*/index.md", base: "./docs/blog" }),
+  schema: blogSchema,
+});
+
+/**
+ * 下書き記事: docs/blog-draft/<slug>/index.md
+ *
+ * dev server (`astro dev`) でのみ読み込み、build では空の collection にする
+ *
+ * NOTE: docs/blog-draft に下書きが 1 件も無い状態で dev server を起動すると、glob() は watcher を登録しない。
+ * 最初の下書きを追加したときは dev server を再起動すること。
+ */
+const blogDraft = defineCollection({
+  loader: import.meta.env.DEV
+    ? glob({ pattern: "*/index.md", base: "./docs/blog-draft" })
+    : () => [],
+  schema: blogSchema,
 });
 
 const sWorksAchievement = defineCollection({
@@ -38,5 +58,6 @@ const sWorksAchievement = defineCollection({
 
 export const collections = {
   blog,
+  ["blog-draft"]: blogDraft,
   ["s-works-achievement"]: sWorksAchievement,
 };

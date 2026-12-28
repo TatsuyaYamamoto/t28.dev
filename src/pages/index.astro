@@ -1,10 +1,5 @@
 ---
-import {
-  getCollection,
-  getEntry,
-  type CollectionEntry,
-  render,
-} from "astro:content";
+import { render } from "astro:content";
 import type { Graph } from "schema-dts";
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -15,29 +10,24 @@ import Container from "../components/Container";
 import FixedFooter from "../components/FixedFooter";
 
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from "../constants";
+import { getBlogPosts, type BlogEntry } from "../helpers/blog.ts";
 import { tatsuyaPersonJsonLd } from "../helpers/structuredData.ts";
 
 import SworksLogoSvg from "../assets/images/s-works-logo.svg?react";
 
-const getDescription = async (
-  post: CollectionEntry<"blog">,
-): Promise<string> => {
+const getDescription = async (post: BlogEntry): Promise<string> => {
   if (post.data.description) {
     return post.data.description;
   }
-  const entry = await getEntry(post.collection, post.id);
-  if (!entry) {
-    throw new Error(`Entry not found: ${post.collection}/${post.id}`);
-  }
-  const { remarkPluginFrontmatter } = await render(entry);
+  const { remarkPluginFrontmatter } = await render(post);
   return remarkPluginFrontmatter?.excerpt;
 };
 
-const blogCollection = await getCollection("blog");
+const blogCollection = await getBlogPosts();
 
 const blogPosts = await Promise.all(
   blogCollection.map(async (post) => ({
-    url: `/${post.collection}/${post.id}`,
+    url: `/blog/${post.id}`,
     title: post.data.title,
     description: await getDescription(post),
     publishedDate: post.data.date,

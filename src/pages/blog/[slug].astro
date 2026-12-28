@@ -1,6 +1,5 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container";
@@ -8,6 +7,7 @@ import BlogPost from "../../components/BlogPost";
 import Footer from "../../components/Footer";
 import BlogPostSideMenu from "../../components/BlogPostSideMenu";
 
+import { getBlogPosts, type BlogEntry } from "../../helpers/blog";
 import { headingToTocItems } from "../../helpers/utils";
 
 import { SITE_TITLE } from "../../constants";
@@ -15,7 +15,7 @@ import { SITE_TITLE } from "../../constants";
 import { createJsonLd } from "./_jsonLd.ts";
 
 export const getStaticPaths = async () => {
-  const allBlogPosts = await getCollection("blog");
+  const allBlogPosts = await getBlogPosts();
   return allBlogPosts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -23,7 +23,7 @@ export const getStaticPaths = async () => {
 };
 
 interface Props {
-  post: CollectionEntry<"blog">;
+  post: BlogEntry;
 }
 
 const { post } = Astro.props;

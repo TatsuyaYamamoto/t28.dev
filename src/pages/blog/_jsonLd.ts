@@ -1,12 +1,12 @@
-import type { CollectionEntry } from "astro:content";
 import type { Graph } from "schema-dts";
 
+import type { BlogEntry } from "../../helpers/blog.ts";
 import { tatsuyaPersonJsonLd } from "../../helpers/structuredData.ts";
 
 export const createJsonLd = (options: {
   pageUrl: string;
   ogpImageUrl: string;
-  post: CollectionEntry<"blog">;
+  post: BlogEntry;
   description: string;
 }): Graph => {
   const { post, pageUrl, ogpImageUrl, description } = options;

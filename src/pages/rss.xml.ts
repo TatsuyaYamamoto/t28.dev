@@ -1,16 +1,17 @@
 import rss, { type RSSFeedItem } from "@astrojs/rss";
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
 
 import DOMPurify from "isomorphic-dompurify";
 import { marked } from "marked";
+
+import { getBlogPosts } from "../helpers/blog";
 
 export const GET: APIRoute = async (context) => {
   if (!context.site) {
     throw new Error(`"context.site" is not defined.`);
   }
 
-  const posts = await getCollection("blog");
+  const posts = await getBlogPosts();
 
   const rssFeedItems = await Promise.all(
     posts.map(async ({ body, id, data: { title, description, date } }) => {
