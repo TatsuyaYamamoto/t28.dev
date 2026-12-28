@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   vrt:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - run: echo "${{ secrets.REG_ACTIONS_GITHUB_TOKEN }}"
       - uses: actions/checkout@v5
