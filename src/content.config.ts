@@ -21,6 +21,9 @@ const blog = defineCollection({
  * 下書き記事: docs/blog-draft/<slug>/index.md
  *
  * dev server (`astro dev`) でのみ読み込み、build では空の collection にする
+ *
+ * NOTE: docs/blog-draft に下書きが 1 件も無い状態で dev server を起動すると、glob() は watcher を登録しない。
+ * 最初の下書きを追加したときは dev server を再起動すること。
  */
 const blogDraft = defineCollection({
   loader: import.meta.env.DEV
