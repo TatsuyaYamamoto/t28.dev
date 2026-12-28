@@ -1,8 +1,9 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+
+import { getBlogPosts } from "../helpers/blog";
 
 export const GET: APIRoute = async ({ site }) => {
-  const blogCollection = await getCollection("blog");
+  const blogCollection = await getBlogPosts();
   const blogPosts = await Promise.all(
     blogCollection.map(async (post) => ({
       url: new URL(`/blog/${post.id}/index.md`, site).href,

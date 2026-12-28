@@ -1,23 +1,17 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { getCollection, getEntry } from "astro:content";
-
 import { getBlogPostOgpImageResponse } from "../../components/OgpImage";
+import { getBlogPosts, type BlogEntry } from "../../helpers/blog";
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const posts = await getCollection("blog");
+  const posts = await getBlogPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
+    props: { post },
   }));
 };
 
-export const GET: APIRoute = async ({ params }) => {
-  if (!params.slug) {
-    return new Response("not found");
-  }
-
-  const post = await getEntry("blog", params.slug);
-
+export const GET: APIRoute<{ post: BlogEntry }> = async ({ props }) => {
   return getBlogPostOgpImageResponse({
-    title: post?.data.title ?? "No title",
+    title: props.post.data.title,
   });
 };
